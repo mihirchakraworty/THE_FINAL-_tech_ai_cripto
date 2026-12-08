@@ -58,6 +58,18 @@ export default function AuthShowcase({ theme, onThemeChange }) {
         </p>
       </div>
 
+      {/* Framed Regulatory & Enforcement Visual Banner */}
+      <div className="ct-compliance-banner">
+        <img
+          src="./login-hero.jpg"
+          alt="Cryptocurrency regulation and blockchain enforcement intelligence"
+        />
+        <div className="ct-compliance-overlay">
+          <span className="ct-compliance-kicker">REGULATORY &amp; AML COMPLIANCE</span>
+          <strong>Audit-Ready Blockchain Enforcement Intelligence</strong>
+        </div>
+      </div>
+
       {/* Miniature Dashboard Preview + Animated Network / Working Demo Video */}
       <div className="ct-mini-dash">
         <div className="ct-mini-dash-bar">

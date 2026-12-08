@@ -1,6 +1,8 @@
 export const THEMES = [
   { id: 'obsidian', label: 'Obsidian Violet', swatch: '#8b5cf6' },
   { id: 'cyber', label: 'Cyber Cyan', swatch: '#06b6d4' },
+  { id: 'emerald', label: 'Emerald Matrix', swatch: '#10b981' },
+  { id: 'crimson', label: 'Crimson Noir', swatch: '#f43f5e' },
   { id: 'light', label: 'Daylight Slate', swatch: '#4f46e5' },
 ];
 

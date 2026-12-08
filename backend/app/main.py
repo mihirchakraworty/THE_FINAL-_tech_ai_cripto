@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import init_db
-from app.routers import health, cases, evidence, freeze, audit, stats, intelligence
+from app.routers import health, cases, evidence, freeze, audit, stats, intelligence, forensics
 
 
 @asynccontextmanager
@@ -38,7 +38,7 @@ app = FastAPI(
 # -------------------------------------------------------------
 cors_origins_env = os.getenv(
     "CORS_ORIGINS",
-    "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173",
+    "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174,http://localhost:4173,http://127.0.0.1:4173",
 )
 allowed_origins = [orig.strip() for orig in cors_origins_env.split(",") if orig.strip()]
 
@@ -61,6 +61,7 @@ app.include_router(freeze.router, prefix="/api")
 app.include_router(audit.router, prefix="/api")
 app.include_router(stats.router, prefix="/api")
 app.include_router(intelligence.router, prefix="/api")
+app.include_router(forensics.router, prefix="/api")
 
 # Also mount health directly at /health
 app.include_router(health.router)

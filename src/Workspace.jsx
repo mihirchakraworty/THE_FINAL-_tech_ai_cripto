@@ -30,33 +30,31 @@ import { THEMES, applyTheme, getStoredTheme } from './utils/theme';
 
 const navGroups = [
   {
-    label: 'INVESTIGATIONS',
+    label: 'CORE',
     items: [
-      ['#/investigator', 'Overview dashboard', LayoutDashboard],
-      ['#/wallet-tracing', 'Wallet investigation', Wallet],
-      ['#/transactions', 'Transaction explorer', Activity],
-      ['#/network', 'Network visualization', Network],
+      ['#/investigator', 'Overview', LayoutDashboard],
+      ['#/wallet-tracing', 'Wallet Trace', Wallet],
+      ['#/risk-analysis', 'Risk Score', Gauge],
     ],
   },
   {
-    label: 'INTELLIGENCE & CASES',
+    label: 'OPERATIONS',
     items: [
-      ['#/risk-analysis', 'AI risk analysis', Gauge],
-      ['#/fraud-reporting', 'Fraud reports', FileWarning],
-      ['#/admin', 'Case management', ShieldCheck],
-      ['#/evidence', 'Evidence vault', FileCheck2],
-    ],
-  },
-  {
-    label: 'SYSTEM',
-    items: [
-      ['#/assistant', 'AI assistant', Bot],
-      ['#/settings', 'Profile & settings', Settings],
+      ['#/admin', 'Cases & Evidence', ShieldCheck],
+      ['#/fraud-reporting', 'Report Fraud', FileWarning],
+      ['#/assistant', 'AI Assistant', Bot],
     ],
   },
 ];
 
-const allNavItems = navGroups.flatMap((g) => g.items);
+const extraNavItems = [
+  ['#/transactions', 'Transactions', Activity],
+  ['#/network', 'Network Map', Network],
+  ['#/evidence', 'Evidence Vault', FileCheck2],
+  ['#/settings', 'Settings', Settings],
+];
+
+const allNavItems = [...navGroups.flatMap((g) => g.items), ...extraNavItems];
 
 const samples = [
   { id: 'TX-90821', from: '0x71C...92A1', to: '0xA91...3F20', amount: '2.45 ETH', risk: 'High', time: '2 min ago' },
@@ -64,9 +62,6 @@ const samples = [
   { id: 'TX-90819', from: '0xB11...A8D2', to: '0xC22...90F1', amount: '14.20 ETH', risk: 'Low', time: '41 min ago' },
   { id: 'TX-90818', from: '0xA91...3F20', to: '0xE42...1B88', amount: '5,200 USDT', risk: 'Critical', time: '1 hr ago' },
 ];
-
-const series7d = [34, 48, 40, 67, 54, 78, 61, 88, 70, 58, 82, 94, 73, 62, 86, 69, 100, 78, 90, 65, 83, 58, 74, 92, 68, 80, 55, 72];
-const series30d = [52, 64, 58, 74, 82, 69, 77, 91, 84, 73, 66, 88, 95, 79, 83, 92, 71, 64, 89, 96, 82, 76, 88, 94, 79, 85, 91, 87];
 
 function getSessionUser() {
   try {
@@ -117,122 +112,193 @@ function PageTitle({ eyebrow, title, desc, action }) {
 
 function Dashboard() {
   const [quickAddress, setQuickAddress] = useState('');
-  const [timeframe, setTimeframe] = useState('7d');
-  const bars = timeframe === '7d' ? series7d : series30d;
+  const [category, setCategory] = useState('all');
+  const [highRiskOnly, setHighRiskOnly] = useState(false);
+
+  const categories = [
+    { id: 'all', label: 'All Cases', icon: LayoutDashboard },
+    { id: 'high', label: 'High Risk', icon: ShieldAlert },
+    { id: 'mixer', label: 'Mixers', icon: Network },
+    { id: 'exchange', label: 'Exchanges', icon: Wallet },
+    { id: 'eth', label: 'Ethereum', icon: Activity },
+    { id: 'evidence', label: 'Evidence', icon: FileCheck2 },
+    { id: 'ai', label: 'AI Scored', icon: Gauge },
+  ];
+
+  const caseCards = [
+    {
+      id: 'CASE-401',
+      title: 'Tornado Peel-Chain Cluster',
+      subtitle: '0x71C9...92A1 · Ethereum',
+      metric: '$48,200 traced',
+      risk: 'Critical',
+      cat: ['high', 'mixer', 'eth', 'ai'],
+      route: '#/wallet-tracing',
+      accent: 'linear-gradient(135deg, #702963 0%, #8b5cf6 100%)',
+      hops: '4 hops · 14 wallets',
+    },
+    {
+      id: 'CASE-402',
+      title: 'Cross-Chain Bridge Exit',
+      subtitle: '0xA91D...3F20 · Arbitrum → CEX',
+      metric: '$19,450 flagged',
+      risk: 'High',
+      cat: ['high', 'exchange', 'eth', 'ai'],
+      route: '#/risk-analysis',
+      accent: 'linear-gradient(135deg, #0284c7 0%, #06b6d4 100%)',
+      hops: '3 hops · KYC Match',
+    },
+    {
+      id: 'CASE-403',
+      title: 'Phishing Drainer Contract',
+      subtitle: '0xE42A...1B88 · Ethereum',
+      metric: '$12,800 at risk',
+      risk: 'High',
+      cat: ['high', 'eth', 'evidence'],
+      route: '#/admin',
+      accent: 'linear-gradient(135deg, #be123c 0%, #f43f5e 100%)',
+      hops: '6 victims · Evidence sealed',
+    },
+    {
+      id: 'CASE-404',
+      title: 'Exchange Deposit Cluster',
+      subtitle: '0xC22E...90F1 · Multi-chain',
+      metric: '$64,100 verified',
+      risk: 'Medium',
+      cat: ['exchange', 'evidence'],
+      route: '#/admin',
+      accent: 'linear-gradient(135deg, #0f766e 0%, #10b981 100%)',
+      hops: 'Freeze ready · SHA-256',
+    },
+    {
+      id: 'CASE-405',
+      title: 'OTC Desk Liquidity Sweep',
+      subtitle: '0xB11C...A8D2 · Ethereum',
+      metric: '$8,900 monitored',
+      risk: 'Low',
+      cat: ['exchange', 'eth'],
+      route: '#/transactions',
+      accent: 'linear-gradient(135deg, #4338ca 0%, #6366f1 100%)',
+      hops: '2 hops · Low exposure',
+    },
+    {
+      id: 'CASE-406',
+      title: 'Mixer CoinJoin Split Pattern',
+      subtitle: '0x99F1...4C10 · BTC / ETH',
+      metric: '$31,600 traced',
+      risk: 'Critical',
+      cat: ['high', 'mixer', 'ai'],
+      route: '#/wallet-tracing',
+      accent: 'linear-gradient(135deg, #9333ea 0%, #ec4899 100%)',
+      hops: '5 hops · Equal outputs',
+    },
+  ];
+
+  const filteredCards = caseCards.filter((card) => {
+    const matchesCategory = category === 'all' || card.cat.includes(category);
+    const matchesRisk = !highRiskOnly || card.risk === 'Critical' || card.risk === 'High';
+    const q = quickAddress.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      card.title.toLowerCase().includes(q) ||
+      card.subtitle.toLowerCase().includes(q) ||
+      card.id.toLowerCase().includes(q);
+    return matchesCategory && matchesRisk && matchesSearch;
+  });
 
   function handleQuickTrace(e) {
     e.preventDefault();
-    window.location.hash = '#/wallet-tracing';
   }
 
   return (
     <>
-      <PageTitle
-        eyebrow="INVESTIGATION OVERVIEW"
-        title="Command center"
-        desc="Monitor wallet clusters, AML risk signals, and active forensic cases."
-        action={
-          <div className="ws-heading-actions">
-            <a className="ws-secondary" href="#/fraud-reporting">
-              <FileWarning size={15} /> Report fraud
-            </a>
-            <a className="ws-primary" href="#/wallet-tracing">
-              <Search size={15} /> Investigate wallet
-            </a>
-          </div>
-        }
-      />
+      {/* Centered Pill Search Header (Wanderlust-style) */}
+      <div className="ws-discover-top">
+        <div className="ws-discover-title">
+          <h1>Investigations</h1>
+          <p>Browse active wallet clusters, risk alerts, and evidence cases</p>
+        </div>
 
-      <form className="ws-quick-bar" onSubmit={handleQuickTrace}>
-        <Search size={16} className="ws-quick-icon" />
-        <input
-          type="text"
-          value={quickAddress}
-          onChange={(e) => setQuickAddress(e.target.value)}
-          placeholder="Quick trace: paste a wallet address (0x...), TX hash, or case ID..."
-          aria-label="Quick wallet trace"
-        />
-        <button type="submit" className="ws-primary">
-          Launch trace <ArrowUpRight size={14} />
-        </button>
-      </form>
+        <form className="ws-pill-search" onSubmit={handleQuickTrace}>
+          <input
+            type="text"
+            value={quickAddress}
+            onChange={(e) => setQuickAddress(e.target.value)}
+            placeholder="Search wallets, cases, or chains..."
+            aria-label="Search wallets or cases"
+          />
+          <button type="submit" className="ws-pill-search-btn" aria-label="Search">
+            <Search size={15} />
+          </button>
+        </form>
 
-      <div className="ws-stats">
-        <Stat label="Active investigations" value="24" detail="+3 opened this week" icon={Fingerprint} />
-        <Stat label="Wallets analyzed" value="1,284" detail="94.2% scoring precision" icon={Wallet} />
-        <Stat label="High-risk alerts" value="18" detail="5 require urgent review" icon={ShieldAlert} />
-        <Stat label="Evidence records" value="96" detail="SHA-256 integrity verified" icon={FileCheck2} />
-      </div>
-
-      <div className="ws-grid">
-        <section className="ws-panel ws-wide">
-          <div className="ws-panel-head">
-            <div>
-              <h2>Transaction activity</h2>
-              <p>Flagged transfer volume across monitored chains</p>
-            </div>
-            <div className="ws-pill-tabs" role="tablist" aria-label="Timeframe">
-              <button
-                type="button"
-                className={timeframe === '7d' ? 'active' : ''}
-                onClick={() => setTimeframe('7d')}
-              >
-                7D
-              </button>
-              <button
-                type="button"
-                className={timeframe === '30d' ? 'active' : ''}
-                onClick={() => setTimeframe('30d')}
-              >
-                30D
-              </button>
-            </div>
-          </div>
-          <div className="ws-chart">
-            {bars.map((h, i) => (
-              <span key={`${timeframe}-${i}`} style={{ height: `${h}%`, animationDelay: `${i * 18}ms` }} />
-            ))}
-          </div>
-          <div className="ws-chart-labels">
-            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
-          </div>
-        </section>
-
-        <section className="ws-panel">
-          <div className="ws-panel-head">
-            <div>
-              <h2>Risk distribution</h2>
-              <p>Active cluster breakdown</p>
-            </div>
-            <span className="ws-badge">LIVE SAMPLE</span>
-          </div>
-          <div className="ws-risk-ring">
-            <div>
-              <strong>68%</strong>
-              <small>Elevated risk</small>
-            </div>
-          </div>
-          <div className="ws-legend">
-            <span><i className="risk-dot critical" />Critical <b>12</b></span>
-            <span><i className="risk-dot high" />High <b>18</b></span>
-            <span><i className="risk-dot medium" />Medium <b>26</b></span>
-            <span><i className="risk-dot low" />Low <b>44</b></span>
-          </div>
-        </section>
-      </div>
-
-      <section className="ws-panel ws-table-panel">
-        <div className="ws-panel-head">
-          <div>
-            <h2>Recent flagged transactions</h2>
-            <p>Latest high-priority records requiring investigator triage</p>
-          </div>
-          <a href="#/transactions" className="ws-text-link">
-            View explorer <ChevronRight size={15} />
+        <div className="ws-heading-actions">
+          <a className="ws-secondary" href="#/fraud-reporting">
+            <FileWarning size={15} /> Report fraud
+          </a>
+          <a className="ws-primary" href="#/wallet-tracing">
+            Trace wallet <ArrowUpRight size={14} />
           </a>
         </div>
-        <Transactions rows={samples} showAction />
+      </div>
+
+      {/* Horizontal Icon Category Strip + Toggle Pill */}
+      <div className="ws-cat-bar">
+        <div className="ws-cat-list" role="tablist" aria-label="Investigation categories">
+          {categories.map((cat) => {
+            const CatIcon = cat.icon;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                role="tab"
+                aria-selected={category === cat.id}
+                className={`ws-cat-item ${category === cat.id ? 'active' : ''}`}
+                onClick={() => setCategory(cat.id)}
+              >
+                <CatIcon size={18} />
+                <span>{cat.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <label className="ws-toggle-pill">
+          <span>High Risk Only</span>
+          <input
+            type="checkbox"
+            checked={highRiskOnly}
+            onChange={(e) => setHighRiskOnly(e.target.checked)}
+          />
+          <i className="ws-toggle-track" aria-hidden="true" />
+        </label>
+      </div>
+
+      {/* Clean 3-Column Visual Card Grid */}
+      <section className="ws-card-grid" aria-label="Investigation cards">
+        {filteredCards.map((card) => (
+          <a key={card.id} href={card.route} className="ws-visual-card">
+            <div className="ws-visual-thumb" style={{ background: card.accent }}>
+              <span className="ws-thumb-id">{card.id}</span>
+              <span className={`ws-thumb-risk ${card.risk.toLowerCase()}`}>{card.risk}</span>
+              <div className="ws-thumb-hops">{card.hops}</div>
+            </div>
+            <div className="ws-visual-meta">
+              <h3>{card.title}</h3>
+              <p>{card.subtitle}</p>
+              <strong>{card.metric}</strong>
+            </div>
+          </a>
+        ))}
       </section>
+
+      {/* Compact Summary Stats */}
+      <div className="ws-stats">
+        <Stat label="Active cases" value="24" detail="+3 this week" icon={Fingerprint} />
+        <Stat label="Wallets scanned" value="1,284" detail="94.2% precision" icon={Wallet} />
+        <Stat label="High-risk alerts" value="18" detail="5 need review" icon={ShieldAlert} />
+        <Stat label="Evidence items" value="96" detail="SHA-256 verified" icon={FileCheck2} />
+      </div>
     </>
   );
 }
@@ -585,10 +651,13 @@ export default function Workspace({ route }) {
         ))}
 
         <div className="ws-side-bottom">
-          <div className="ws-demo">
-            <span className="ws-online" /> Forensic Workspace
-            <small>{user.role}</small>
-          </div>
+          <a
+            className={`ws-side-link ${active[0] === '#/settings' ? 'selected' : ''}`}
+            href="#/settings"
+            onClick={() => setMobileOpen(false)}
+          >
+            <Settings size={16} /> Settings
+          </a>
           <a className="ws-side-link" href="#/" onClick={handleSignOut}>
             <X size={16} /> Sign out
           </a>

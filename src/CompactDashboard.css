@@ -78,6 +78,13 @@ body {
   padding: 0 22px;
   background: var(--ct-nav-bg);
   border-bottom: 1px solid var(--ct-border);
+  backdrop-filter: blur(16px);
+}
+:root[data-theme='light'] .ws-topbar {
+  box-shadow: 0 4px 20px rgba(79, 70, 229, 0.08);
+}
+:root[data-theme='light'] .ws-sidebar {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f4fc 100%);
 }
 .ws-breadcrumb { gap: 7px; font-size: 11.5px; color: var(--ct-muted); }
 .ws-breadcrumb b { color: var(--ct-text); }
@@ -121,6 +128,7 @@ body {
 .ws-panel-head p { font-size: 10.5px; color: var(--ct-muted); }
 .ws-badge { font-size: 8.5px; padding: 5px 8px; color: var(--ct-primary-bright); background: var(--ct-gradient-soft); border-color: var(--ct-border-strong); }
 .ws-chart { height: 152px; gap: 5px; padding-top: 10px; }
+.ws-chart-compact { height: 118px; }
 .ws-chart span { background: linear-gradient(180deg, var(--ct-primary-bright), var(--ct-primary-2)); }
 .ws-chart-labels { font-size: 9px; padding-top: 7px; color: var(--ct-muted); }
 .ws-risk-ring { width: 126px; height: 126px; margin: 3px auto 12px; background: conic-gradient(var(--ct-primary-bright) 0 28%, var(--ct-primary) 28% 54%, var(--ct-primary-2) 54% 68%, var(--ct-surface-2) 68% 100%); }
@@ -619,4 +627,422 @@ body {
   .trace-canvas-legend {
     display: none;
   }
+}
+
+/* ==========================================================================
+   Wanderlust-Inspired Clean Discovery Bar, Category Strip & 3-Column Cards
+   ========================================================================== */
+
+.ws-discover-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.ws-discover-title h1 {
+  margin: 0 0 2px;
+  font-size: clamp(20px, 2vw, 25px);
+  color: var(--ct-text);
+}
+
+.ws-discover-title p {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--ct-muted);
+}
+
+.ws-pill-search {
+  flex: 1;
+  max-width: 420px;
+  min-width: 240px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 5px 5px 16px;
+  border-radius: 999px;
+  background: var(--ct-card-solid);
+  border: 1px solid var(--ct-border-strong);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.ws-pill-search:focus-within {
+  border-color: var(--ct-primary);
+  box-shadow: var(--ct-glow);
+}
+
+.ws-pill-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ct-text);
+  font-size: 12.5px;
+  padding: 6px 0;
+}
+
+.ws-pill-search input::placeholder {
+  color: var(--ct-muted);
+}
+
+.ws-pill-search-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: var(--ct-gradient);
+  color: #fff;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.ws-pill-search-btn:hover {
+  transform: scale(1.05);
+  filter: brightness(1.08);
+}
+
+/* Horizontal Category Strip + Toggle Switch */
+.ws-cat-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0 14px;
+  margin-bottom: 18px;
+  border-top: 1px solid var(--ct-border);
+  border-bottom: 1px solid var(--ct-border);
+}
+
+.ws-cat-list {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ws-cat-list::-webkit-scrollbar {
+  display: none;
+}
+
+.ws-cat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 4px 8px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ct-muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.ws-cat-item:hover {
+  color: var(--ct-text);
+}
+
+.ws-cat-item.active {
+  color: var(--ct-text);
+  border-bottom-color: var(--ct-primary);
+}
+
+.ws-cat-item.active svg {
+  color: var(--ct-primary);
+}
+
+.ws-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--ct-border);
+  background: var(--ct-card-solid);
+  color: var(--ct-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ws-toggle-pill input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ws-toggle-track {
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--ct-border-strong);
+  position: relative;
+  transition: background 0.2s ease;
+}
+
+.ws-toggle-track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease;
+}
+
+.ws-toggle-pill input:checked + .ws-toggle-track {
+  background: var(--ct-primary);
+}
+
+.ws-toggle-pill input:checked + .ws-toggle-track::after {
+  transform: translateX(14px);
+}
+
+/* 3-Column Visual Investigation Cards */
+.ws-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.ws-visual-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 16px;
+  background: var(--ct-card);
+  border: 1px solid var(--ct-border);
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.ws-visual-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--ct-primary);
+  box-shadow: var(--ct-shadow);
+}
+
+.ws-visual-thumb {
+  height: 148px;
+  padding: 14px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #fff;
+}
+
+.ws-thumb-id {
+  align-self: flex-start;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(6px);
+}
+
+.ws-thumb-risk {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #111827;
+}
+
+.ws-thumb-risk.critical {
+  color: #e11d48;
+}
+
+.ws-thumb-risk.high {
+  color: #7c3aed;
+}
+
+.ws-thumb-hops {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.94;
+}
+
+.ws-visual-meta {
+  padding: 13px 14px 15px;
+}
+
+.ws-visual-meta h3 {
+  margin: 0 0 3px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ct-text);
+}
+
+.ws-visual-meta p {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--ct-muted);
+}
+
+.ws-visual-meta strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ct-text);
+}
+
+@media (max-width: 1050px) {
+  .ws-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .ws-card-grid {
+    grid-template-columns: 1fr;
+  }
+  .ws-pill-search {
+    max-width: none;
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   Multi-Chain Wallet & TX Hash Investigation Panel Styles
+   ========================================================================== */
+
+.trace-query-panel {
+  margin-bottom: 14px;
+}
+
+.trace-query-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.trace-network-select {
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid var(--ct-border);
+  background: var(--ct-input-bg);
+  color: var(--ct-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.trace-search-grow {
+  flex: 1;
+  min-width: 220px;
+  margin-bottom: 0 !important;
+}
+
+.trace-presets {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--ct-muted);
+}
+
+.trace-presets button {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ct-border);
+  background: var(--ct-surface-2);
+  color: var(--ct-text-soft);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.trace-presets button:hover {
+  border-color: var(--ct-primary);
+  color: var(--ct-text);
+}
+
+.trace-error-banner {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: rgba(251, 113, 133, 0.12);
+  border: 1px solid rgba(251, 113, 133, 0.35);
+  color: var(--ct-danger);
+  font-size: 11.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.trace-tx-meta {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--ct-muted);
+  margin: 10px 0 14px;
+}
+
+.trace-tx-meta b {
+  color: var(--ct-text);
+}
+
+.trace-connected-list h3 {
+  font-size: 12.5px;
+  margin: 0 0 8px;
+  color: var(--ct-text);
+}
+
+.trace-reasons-list {
+  display: grid;
+  gap: 10px;
+}
+
+.trace-reason-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--ct-surface-2);
+  border: 1px solid var(--ct-border);
+}
+
+.trace-reason-item strong {
+  display: block;
+  font-size: 12px;
+  color: var(--ct-text);
+  margin-bottom: 3px;
+}
+
+.trace-reason-item p {
+  margin: 0;
+  font-size: 11px;
+  color: var(--ct-muted);
+  line-height: 1.45;
 }
